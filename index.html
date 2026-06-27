@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apple Supply Chain Dashboard H1 2026 — Rahima Akter Diti</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#0D1117;--surface:#161B22;--surface2:#1E2530;--border:#2D3748;
+    --blue:#3B82F6;--teal:#06B6D4;--green:#10B981;--amber:#F59E0B;
+    --red:#EF4444;--purple:#8B5CF6;--text:#E2E8F0;--muted:#8B949E;
+    --accent:#F97316;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;font-size:14px;line-height:1.5}
+  /* HEADER */
+  .header{background:linear-gradient(135deg,#0F2040 0%,#1a3a6b 100%);padding:20px 32px;border-bottom:1px solid var(--border)}
+  .header-top{display:flex;justify-content:space-between;align-items:flex-start}
+  .header h1{font-size:22px;font-weight:700;color:#fff;letter-spacing:-0.3px}
+  .header h1 span{color:var(--teal)}
+  .header-meta{font-size:11px;color:#94A3B8;margin-top:4px}
+  .badge{display:inline-block;background:rgba(59,130,246,.2);border:1px solid var(--blue);
+         color:var(--blue);font-size:10px;padding:2px 8px;border-radius:20px;font-weight:600;letter-spacing:.5px}
+  .prep{font-size:11px;color:var(--muted);text-align:right}
+  /* KPI CARDS */
+  .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:20px 32px}
+  .kpi{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px 20px;
+       position:relative;overflow:hidden}
+  .kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:12px 12px 0 0}
+  .kpi.blue::before{background:var(--blue)}.kpi.green::before{background:var(--green)}
+  .kpi.amber::before{background:var(--amber)}.kpi.red::before{background:var(--red)}
+  .kpi-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;font-weight:600}
+  .kpi-value{font-size:28px;font-weight:700;margin:6px 0 4px;letter-spacing:-1px}
+  .kpi.blue .kpi-value{color:var(--blue)}.kpi.green .kpi-value{color:var(--green)}
+  .kpi.amber .kpi-value{color:var(--amber)}.kpi.red .kpi-value{color:var(--red)}
+  .kpi-sub{font-size:11px;color:var(--muted)}
+  /* LAYOUT */
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:0 32px 16px}
+  .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;padding:0 32px 16px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px}
+  .card-full{background:var(--surface);border:1px solid var(--border);border-radius:12px;
+             padding:20px;margin:0 32px 16px}
+  .card h2{font-size:13px;font-weight:700;color:var(--text);text-transform:uppercase;
+           letter-spacing:.7px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+  .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+  .dot-blue{background:var(--blue)}.dot-teal{background:var(--teal)}
+  .dot-green{background:var(--green)}.dot-amber{background:var(--amber)}
+  /* CHART WRAPPERS */
+  .chart-wrap{position:relative;height:220px}
+  .chart-wrap-tall{position:relative;height:260px}
+  /* INSIGHTS */
+  .insights{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:0 32px 16px}
+  .insight{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:16px}
+  .insight-tag{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;
+               padding:2px 8px;border-radius:4px;display:inline-block;margin-bottom:10px}
+  .tag-red{background:rgba(239,68,68,.15);color:var(--red);border:1px solid rgba(239,68,68,.3)}
+  .tag-blue{background:rgba(59,130,246,.15);color:var(--blue);border:1px solid rgba(59,130,246,.3)}
+  .tag-green{background:rgba(16,185,129,.15);color:var(--green);border:1px solid rgba(16,185,129,.3)}
+  .insight h3{font-size:13px;font-weight:600;margin-bottom:8px;color:var(--text)}
+  .insight p{font-size:12px;color:var(--muted);line-height:1.7}
+  /* TABLE */
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th{background:var(--surface2);color:var(--muted);font-size:10px;text-transform:uppercase;
+     letter-spacing:.6px;padding:10px 12px;text-align:left;border-bottom:1px solid var(--border)}
+  td{padding:10px 12px;border-bottom:1px solid rgba(45,55,72,.5);color:var(--text)}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:rgba(30,37,48,.6)}
+  .pill{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:600}
+  .pill-red{background:rgba(239,68,68,.15);color:var(--red)}
+  .pill-amber{background:rgba(245,158,11,.15);color:var(--amber)}
+  .pill-green{background:rgba(16,185,129,.15);color:var(--green)}
+  /* FOOTER */
+  .footer{margin:0 32px 24px;background:rgba(245,158,11,.05);border:1px solid rgba(245,158,11,.2);
+          border-radius:8px;padding:12px 16px;font-size:11px;color:#9CA3AF;text-align:center}
+  /* SPARKBAR */
+  .bar-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .bar-label{width:120px;font-size:11px;color:var(--muted);flex-shrink:0;text-align:right}
+  .bar-track{flex:1;background:var(--surface2);border-radius:4px;height:8px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:4px;transition:width .6s ease}
+  .bar-val{width:50px;font-size:11px;color:var(--text);font-weight:600;text-align:right;flex-shrink:0}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <div>
+      <h1>Apple <span>Supply Chain</span> Intelligence Dashboard</h1>
+      <div class="header-meta">Period: Jan–Jun 2026 &nbsp;|&nbsp; 1,440 Supply Rows &nbsp;|&nbsp; 5 Regions &nbsp;|&nbsp; 5 Product Categories
+        &nbsp;<span class="badge">MODELED DATA</span>
+      </div>
+    </div>
+    <div class="prep">Prepared by: <strong style="color:#fff">Rahima Akter Diti</strong><br>
+      Lead Supply Chain Data Analyst<br>
+      <span style="color:#475569">Source: Apple_Global_Brand_Report_2026H1</span>
+    </div>
+  </div>
+</div>
+
+<!-- KPI CARDS -->
+<div class="kpi-row">
+  <div class="kpi blue">
+    <div class="kpi-label">Total H1 Revenue</div>
+    <div class="kpi-value">$225,000mm</div>
+    <div class="kpi-sub">6 months · All regions &amp; channels</div>
+  </div>
+  <div class="kpi green">
+    <div class="kpi-label">Avg Fill Rate</div>
+    <div class="kpi-value">97.98%</div>
+    <div class="kpi-sub">232 rows below 97% threshold</div>
+  </div>
+  <div class="kpi amber">
+    <div class="kpi-label">Avg Lead Time</div>
+    <div class="kpi-value">6.08 d</div>
+    <div class="kpi-sub">Hardware avg 8.01 d · Services 0.30 d</div>
+  </div>
+  <div class="kpi red">
+    <div class="kpi-label">High-Risk Supply Rows</div>
+    <div class="kpi-value">494</div>
+    <div class="kpi-sub">34% of 1,440 total rows flagged</div>
+  </div>
+</div>
+
+<!-- CORE INSIGHTS -->
+<div class="insights">
+  <div class="insight">
+    <span class="insight-tag tag-red">Demand Volatility</span>
+    <h3>31% Revenue Swing H1</h3>
+    <p>Revenue ranged from <strong style="color:#E2E8F0">$32,646mm</strong> (Feb) to <strong style="color:#E2E8F0">$42,743mm</strong> (Jun). iPhone Carrier/Distributor channel posted the widest gap (–$95.7mm vs. plan). 34% of all high-priority gap rows cite "Channel or supply under plan."</p>
+  </div>
+  <div class="insight">
+    <span class="insight-tag tag-blue">Lead-Time Bottlenecks</span>
+    <h3>~4-Day Excess Dwell in Hardware</h3>
+    <p>Hardware categories average <strong style="color:#E2E8F0">7.94–8.05 days</strong> against a 4.1-day minimum floor. Mac leads at 8.05 d (σ=2.01). iPhone high-risk nodes carry <strong style="color:#E2E8F0">8,067 unit backlog</strong> vs. 779 for Mac — iPhone assembly is the primary choke-point.</p>
+  </div>
+  <div class="insight">
+    <span class="insight-tag tag-green">Fill-Rate Gaps</span>
+    <h3>Systemic 96.7% Floor in Stress</h3>
+    <p>Overall fill rate is 97.98% but <strong style="color:#E2E8F0">232 rows (16%)</strong> fall below 97%. Europe is lowest at 97.88%. All hardware categories converge at a <strong style="color:#E2E8F0">96.7–96.8% floor</strong> in stressed nodes — indicating a systemic allocation cap.</p>
+  </div>
+</div>
+
+<!-- CHARTS ROW 1 -->
+<div class="grid-2">
+  <!-- Chart 1: Demand vs Actual Sales -->
+  <div class="card">
+    <h2><span class="dot dot-blue"></span>Demand (Plan) vs Actual Sales ($mm)</h2>
+    <div class="chart-wrap">
+      <canvas id="demandChart"></canvas>
+    </div>
+  </div>
+  <!-- Chart 2: Lead Time Variance -->
+  <div class="card">
+    <h2><span class="dot dot-amber"></span>Lead Time Variance by Category (Days)</h2>
+    <div class="chart-wrap">
+      <canvas id="leadChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- CHARTS ROW 2 -->
+<div class="grid-2">
+  <!-- Chart 3: Inventory Turnover (Fill Rate as proxy) -->
+  <div class="card">
+    <h2><span class="dot dot-teal"></span>Fill Rate % by Category</h2>
+    <div class="chart-wrap">
+      <canvas id="fillChart"></canvas>
+    </div>
+  </div>
+  <!-- Chart 4: Revenue by Region -->
+  <div class="card">
+    <h2><span class="dot dot-green"></span>Procurement Cost by Region ($mm)</h2>
+    <div class="chart-wrap">
+      <canvas id="regionChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- FULL-WIDTH TABLE -->
+<div class="card-full">
+  <h2><span class="dot dot-blue"></span>Supply Chain KPI Summary — By Category</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Category</th>
+        <th>Avg Lead Time (d)</th>
+        <th>LT Std Dev</th>
+        <th>Avg Fill Rate</th>
+        <th>Fill &lt;97% Rows</th>
+        <th>High-Risk Rows</th>
+        <th>Avg Backlog (000s)</th>
+        <th>Risk Level</th>
+        <th>Data Source</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>iPhone</strong></td><td>7.94</td><td>2.04</td><td>97.93%</td><td>45</td><td>105</td><td>8.07</td><td><span class="pill pill-red">High</span></td><td>Apple Q2 FY2026 10-Q + modeled</td></tr>
+      <tr><td><strong>Mac</strong></td><td>8.05</td><td>2.01</td><td>97.95%</td><td>52</td><td>38</td><td>0.78</td><td><span class="pill pill-amber">Medium</span></td><td>Apple Q1 FY2026 Results + modeled</td></tr>
+      <tr><td><strong>iPad</strong></td><td>8.02</td><td>2.00</td><td>97.88%</td><td>44</td><td>62</td><td>1.45</td><td><span class="pill pill-red">High</span></td><td>Apple Q2 FY2026 10-Q + modeled</td></tr>
+      <tr><td><strong>Wearables/Home/Acc</strong></td><td>8.00</td><td>2.01</td><td>97.98%</td><td>32</td><td>54</td><td>4.05</td><td><span class="pill pill-amber">Medium</span></td><td>Apple Q2 FY2026 10-Q + modeled</td></tr>
+      <tr><td><strong>Services</strong></td><td>0.30</td><td>0.12</td><td>98.00%</td><td>59</td><td>12</td><td>33.20</td><td><span class="pill pill-green">Low</span></td><td>Apple Q2 FY2026 10-Q + modeled</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- FILL RATE BAR SECTION -->
+<div class="grid-2">
+  <div class="card">
+    <h2><span class="dot dot-teal"></span>Fill Rate by Region</h2>
+    <div style="margin-top:10px">
+      <div class="bar-row"><span class="bar-label">Middle East &amp; Africa</span><div class="bar-track"><div class="bar-fill" style="width:98.05%;background:var(--green)"></div></div><span class="bar-val">98.05%</span></div>
+      <div class="bar-row"><span class="bar-label">Latin America</span><div class="bar-track"><div class="bar-fill" style="width:97.98%;background:var(--teal)"></div></div><span class="bar-val">97.98%</span></div>
+      <div class="bar-row"><span class="bar-label">Asia Pacific</span><div class="bar-track"><div class="bar-fill" style="width:97.97%;background:var(--blue)"></div></div><span class="bar-val">97.97%</span></div>
+      <div class="bar-row"><span class="bar-label">North America</span><div class="bar-track"><div class="bar-fill" style="width:97.97%;background:var(--blue)"></div></div><span class="bar-val">97.97%</span></div>
+      <div class="bar-row"><span class="bar-label">Europe</span><div class="bar-track"><div class="bar-fill" style="width:97.88%;background:var(--amber)"></div></div><span class="bar-val">97.88%</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2><span class="dot dot-amber"></span>Monthly Gap vs Plan ($mm)</h2>
+    <div class="chart-wrap">
+      <canvas id="gapChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  ⚠ <strong>DISCLAIMER:</strong> This analysis is for demonstration purposes based on modeled data. Internal Apple disclosures may differ. &nbsp;|&nbsp;
+  Sources: Apple Q1/Q2 FY2026 Results, Apple Q2 10-Q (SEC), Interbrand 2025, Modeled Allocation &nbsp;|&nbsp;
+  Prepared by: <strong>Rahima Akter Diti</strong>
+</div>
+
+<script>
+const gridColor='rgba(45,55,72,0.5)';
+const tickColor='#6B7280';
+const baseOpts={
+  responsive:true,maintainAspectRatio:false,
+  plugins:{legend:{labels:{color:'#9CA3AF',font:{size:11}}},tooltip:{backgroundColor:'#1E2530',borderColor:'#2D3748',borderWidth:1}},
+  scales:{
+    x:{ticks:{color:tickColor,font:{size:10}},grid:{color:gridColor}},
+    y:{ticks:{color:tickColor,font:{size:10}},grid:{color:gridColor}}
+  }
+};
+
+// 1. Demand vs Actual
+new Chart(document.getElementById('demandChart'),{
+  type:'bar',
+  data:{
+    labels:['Jan','Feb','Mar','Apr','May','Jun'],
+    datasets:[
+      {label:'Plan ($mm)',data:[35005.6,32522.5,36897.3,36830.7,40504.0,42730.2],
+       backgroundColor:'rgba(59,130,246,0.4)',borderColor:'#3B82F6',borderWidth:1.5,borderRadius:4},
+      {label:'Actual ($mm)',data:[34982.4,32646.0,37026.3,37147.8,40454.3,42743.2],
+       backgroundColor:'rgba(6,182,212,0.4)',borderColor:'#06B6D4',borderWidth:1.5,borderRadius:4}
+    ]
+  },
+  options:{...baseOpts}
+});
+
+// 2. Lead Time Variance
+new Chart(document.getElementById('leadChart'),{
+  type:'bar',
+  data:{
+    labels:['iPhone','Mac','iPad','Wearables','Services'],
+    datasets:[
+      {label:'Avg Lead Time (d)',data:[7.94,8.05,8.02,8.00,0.30],
+       backgroundColor:['rgba(239,68,68,.5)','rgba(245,158,11,.5)','rgba(239,68,68,.5)','rgba(245,158,11,.5)','rgba(16,185,129,.5)'],
+       borderColor:['#EF4444','#F59E0B','#EF4444','#F59E0B','#10B981'],
+       borderWidth:1.5,borderRadius:4},
+      {label:'Min Lead Time',data:[4.1,4.2,4.1,4.2,0.1],
+       type:'line',borderColor:'rgba(139,92,246,.7)',backgroundColor:'transparent',
+       borderDash:[4,3],pointRadius:3,pointBackgroundColor:'#8B5CF6'}
+    ]
+  },
+  options:{...baseOpts}
+});
+
+// 3. Fill Rate by Category
+new Chart(document.getElementById('fillChart'),{
+  type:'radar',
+  data:{
+    labels:['iPhone','Mac','iPad','Wearables','Services'],
+    datasets:[{
+      label:'Fill Rate %',
+      data:[97.93,97.95,97.88,97.98,98.00],
+      backgroundColor:'rgba(6,182,212,0.15)',
+      borderColor:'#06B6D4',borderWidth:2,
+      pointBackgroundColor:'#06B6D4',pointRadius:4
+    }]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{labels:{color:'#9CA3AF',font:{size:11}}}},
+    scales:{r:{
+      min:97.7,max:98.1,
+      ticks:{color:tickColor,font:{size:9},backdropColor:'transparent'},
+      grid:{color:gridColor},pointLabels:{color:'#9CA3AF',font:{size:11}}
+    }}
+  }
+});
+
+// 4. Region Procurement Cost
+new Chart(document.getElementById('regionChart'),{
+  type:'doughnut',
+  data:{
+    labels:['North America','Asia Pacific','Europe','Middle East & Africa','Latin America'],
+    datasets:[{
+      data:[30936,27768,13099,4484,4095],
+      backgroundColor:['rgba(59,130,246,.7)','rgba(6,182,212,.7)','rgba(16,185,129,.7)','rgba(245,158,11,.7)','rgba(139,92,246,.7)'],
+      borderColor:'#0D1117',borderWidth:2
+    }]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{
+      legend:{position:'right',labels:{color:'#9CA3AF',font:{size:10},padding:8}},
+      tooltip:{backgroundColor:'#1E2530',borderColor:'#2D3748',borderWidth:1}
+    }
+  }
+});
+
+// 5. Monthly Gap
+new Chart(document.getElementById('gapChart'),{
+  type:'bar',
+  data:{
+    labels:['Jan','Feb','Mar','Apr','May','Jun'],
+    datasets:[{
+      label:'Gap vs Plan ($mm)',
+      data:[-23.2,123.5,129.0,317.1,-49.7,13.0],
+      backgroundColor:v=>v.raw>=0?'rgba(16,185,129,.6)':'rgba(239,68,68,.6)',
+      borderColor:v=>v.raw>=0?'#10B981':'#EF4444',
+      borderWidth:1.5,borderRadius:4
+    }]
+  },
+  options:{
+    ...baseOpts,
+    plugins:{...baseOpts.plugins,
+      tooltip:{...baseOpts.plugins.tooltip,
+        callbacks:{label:ctx=>`Gap: ${ctx.raw>=0?'+':''}${ctx.raw.toFixed(1)} $mm`}
+      }
+    }
+  }
+});
+</script>
+</body>
+</html>
